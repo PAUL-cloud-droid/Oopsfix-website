@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OopsFix — Light Gradient (Version B)</title>
+
+<style>
+  :root{
+    --bg-light: #f6f9ff;
+    --panel:#ffffff;
+    --muted:#6b7280;
+    --accent:#2b8cff;      /* blue */
+    --accent-2:#6dd3b6;    /* teal */
+    --glass: rgba(15,23,42,0.03);
+    --radius:12px;
+    --card-shadow: 0 8px 30px rgba(2,6,23,0.06);
+    --glass-border: rgba(15,23,42,0.06);
+    --ease: cubic-bezier(.2,.9,.3,1);
+  }
+
+  * { box-sizing: border-box; }
+  html,body { height:100%; margin:0; font-family: Inter, "Segoe UI", Roboto, system-ui, -apple-system; background: linear-gradient(180deg,#f0f6ff 0%, #ffffff 100%); color:#0b1220; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+  /* Centered login stage */
+  .stage {
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:28px;
+  }
+  .login-card {
+    width:100%;
+    max-width:980px;
+    display:grid; grid-template-columns: 440px 1fr; gap:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,1), rgba(245,249,255,0.95));
+    padding:26px; border-radius:16px; box-shadow: var(--card-shadow); border:1px solid var(--glass-border);
+  }
+  @media (max-width:980px){ .login-card { grid-template-columns: 1fr; } }
+
+  .brand {
+    display:flex; flex-direction:column; gap:12px; align-items:flex-start;
+  }
+  .logo {
+    width:78px; height:78px; border-radius:12px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; font-weight:900; color:white; font-size:22px; box-shadow: 0 8px 30px rgba(43,140,255,0.16);
+  }
+  .title { font-size:1.4rem; font-weight:900; color:#07203a; }
+  .tag { color:var(--muted); font-size:0.95rem; }
+
+  .auth {
+    background: var(--panel); padding:18px; border-radius:12px; border:1px solid var(--glass-border);
+  }
+  .auth label { display:block; font-size:0.9rem; color:var(--muted); margin-top:8px; margin-bottom:6px; }
+  .auth input[type="text"], .auth input[type="password"], .auth input[type="email"] {
+    width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(11,18,32,0.06); background:transparent; color:#07203a; outline:none; font-size:15px;
+  }
+  .row { display:flex; gap:8px; align-items:center; }
+  .btn {
+    padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700; border:none; transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  .btn.primary { background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; box-shadow: 0 8px 20px rgba(43,140,255,0.14); }
+  .btn.ghost { background:transparent; color:var(--accent); border:1px solid rgba(11,18,32,0.05); }
+  .btn:active { transform: translateY(1px); }
+  .muted { color:var(--muted); font-size:0.92rem; }
+
+  /* APP layout hidden until login */
+  .app { max-width:1200px; margin:28px auto; padding:20px; display:grid; grid-template-columns: 260px 1fr; gap:20px; align-items:start; }
+  @media (max-width:980px){ .app { grid-template-columns:1fr; padding:12px; } }
+
+  .sidebar { background: var(--panel); border-radius: var(--radius); padding:18px; box-shadow: var(--card-shadow); border:1px solid var(--glass-border); min-height:640px; display:flex; flex-direction:column; gap:12px; }
+  .brand-side { display:flex; gap:12px; align-items:center; }
+  .nav { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .nav button { text-align:left; border:none; background:transparent; color:var(--muted); padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:700; transition: all 160ms var(--ease); }
+  .nav button:hover { color:#07203a; transform:translateX(6px); background: linear-gradient(90deg, rgba(43,140,255,0.04), rgba(109,211,182,0.02)); }
+  .nav button.active { color:white; background:linear-gradient(90deg,var(--accent),var(--accent-2)); box-shadow: 0 10px 30px rgba(43,140,255,0.12); }
+
+  .user-mini .who { font-weight:800; color:#07203a; }
+  .user-mini .role { color:var(--muted); font-size:0.88rem; }
+
+  .main { background: var(--panel); padding:18px; border-radius:var(--radius); border:1px solid var(--glass-border); box-shadow:var(--card-shadow); min-height:640px; }
+  .header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+  .title-main { font-size:1.25rem; font-weight:800; color:#07203a; }
+  .subtitle { color:var(--muted); font-size:0.95rem; }
+
+  .grid { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; }
+  @media (max-width:980px){ .grid{ grid-template-columns:1fr; } }
+  .card { background: linear-gradient(180deg, rgba(243,247,255,1), rgba(248,250,255,1)); padding:14px; border-radius:12px; border:1px solid rgba(11,18,32,0.04); box-shadow:none; }
+  .card h3 { margin:0 0 8px 0; color:#07203a; font-size:1rem; }
+
+  .videos { display:grid; gap:12px; }
+  .video-item { display:flex; gap:12px; align-items:flex-start; background: #fff; padding:10px; border-radius:10px; border:1px solid rgba(11,18,32,0.04); transition: transform 160ms var(--ease), box-shadow 160ms var(--ease); }
+  .video-item:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(11,18,32,0.06); }
+  .video-thumb { width:260px; max-width:40%; border-radius:8px; overflow:hidden; background:#f0f4ff; display:flex; align-items:center; justify-content:center; }
+  .video-thumb video, .video-thumb iframe { width:100%; height:140px; object-fit:cover; display:block; }
+  .video-info { flex:1; display:flex; flex-direction:column; gap:8px; }
+  .video-actions { display:flex; gap:8px; align-items:center; }
+
+  .pill { padding:8px 10px; border-radius:8px; font-weight:700; font-size:0.9rem; cursor:pointer; border:1px solid rgba(11,18,32,0.04); background:linear-gradient(90deg, rgba(240,246,255,1), rgba(255,255,255,1)); transition:all 150ms var(--ease); }
+  .pill:hover { transform:translateY(-4px); }
+
+  .leaderboard { display:flex; flex-direction:column; gap:8px; }
+  .score-row { display:flex; justify-content:space-between; padding:10px; border-radius:8px; background: linear-gradient(90deg, rgba(43,140,255,0.03), rgba(109,211,182,0.02)); }
+
+  .chat { display:flex; flex-direction:column; gap:8px; }
+  .messages { max-height:320px; overflow:auto; padding:8px; border-radius:8px; background:#fff; border:1px solid rgba(11,18,32,0.04); }
+  .msg { padding:8px; margin-bottom:6px; border-radius:8px; background: #f8fafc; }
+  .msg .meta { font-size:0.8rem; color:var(--muted); margin-bottom:4px; }
+
+  input[type="text"], input[type="email"], textarea, select { width:100%; padding:10px; border-radius:8px; border:1px solid rgba(11,18,32,0.04); background:transparent; color:#07203a; outline:none; }
+  input::placeholder, textarea::placeholder { color:#94a3b8; }
+
+  .fab { position:fixed; right:22px; bottom:22px; z-index:60; border-radius:999px; padding:12px 16px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; font-weight:800; box-shadow: 0 12px 40px rgba(43,140,255,0.12); border:none; cursor:pointer; }
+
+  .hidden { display:none; }
+  .center { text-align:center; }
+  .muted-small { color:var(--muted); font-size:0.82rem; }
+  footer { text-align:center; color:var(--muted); margin-top:12px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN STAGE -->
+<div class="stage" id="stageLogin">
+  <div class="login-card" role="dialog" aria-labelledby="titleApp">
+    <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+      <div class="brand">
+        <div class="logo">OP</div>
+        <div class="title" id="titleApp">OopsFix</div>
+        <div class="tag">Learn • Grow</div>
+      </div>
+
+      <div style="margin-top:6px;">
+        <div class="muted">Sign in as CTO  <strong>username: CTO</strong></div>
+      </div>
+
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button class="btn primary" id="btnSignIn">Sign In</button>
+        <button class="btn ghost" id="btnCreate">Create Account</button>
+        <button class="btn ghost" id="btnGuest">Continue as Guest</button>
+      </div>
+
+      <div style="margin-top:6px; font-size:13px;" class="muted-small">Create an account for full member access.</div>
+    </div>
+
+    <div>
+      <div class="auth" id="authArea">
+        <div id="authFormRoot"></div>
+      </div>
+      <footer>Demo — data stored locally in your browser</footer>
+    </div>
+  </div>
+</div>
+
+<!-- APP (hidden until login) -->
+<div class="app hidden" id="appRoot" aria-hidden="true">
+  <aside class="sidebar">
+    <div class="brand-side">
+      <div class="logo">OF</div>
+      <div>
+        <div class="brand-name">OopsFix</div>
+        <div class="brand-tag">Learning & Community</div>
+      </div>
+    </div>
+
+    <div class="card user-mini" id="authCard">
+      <div id="authControls"></div>
+    </div>
+
+    <nav class="nav card" id="mainNav">
+      <button data-page="home" class="active">Home</button>
+      <button data-page="videos">Videos</button>
+      <button data-page="quiz">Quiz</button>
+      <button data-page="leaderboard">Leaderboard</button>
+      <button data-page="chat">Community Chat</button>
+      <button data-page="profile">Profile</button>
+      <button data-page="dashboard" id="dashboardNavBtn" class="hidden">CTO Dashboard</button>
+    </nav>
+
+    <div class="card">
+      <div class="muted-small">Quick Actions</div>
+      <div style="display:flex; gap:8px; margin-top:8px; flex-direction:column;">
+        <button class="btn primary" id="startQuizBtn">Start Quiz</button>
+        <button class="btn ghost" id="openVideosBtn">Open Videos</button>
+        <button class="btn ghost" id="clearStorageBtn">Clear Storage</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" role="main">
+    <div class="header">
+      <div>
+        <div class="title-main">OopsFix — Learning & Community</div>
+        <div class="subtitle" id="pageSubtitle">Sign in to access features.</div>
+      </div>
+      <div class="row">
+        <div class="muted-small" id="sessionInfo">Not signed in</div>
+      </div>
+    </div>
+
+    <div id="contentRoot" class="content"></div>
+  </main>
+</div>
+
+<button class="fab hidden" id="fabConnect">Connect</button>
+
+<script>
+/* ===========================
+   OopsFix — Light Gradient Version
+   Single-file demo app.
+   CTO login: username = 'CTO', password = 'PAUL'
+   All data stored in localStorage for demo persistence.
+   =========================== */
+
+/* Helpers */
+const $ = id => document.getElementById(id);
+const create = (tag, props={}, children=[]) => {
+  const el = document.createElement(tag);
+  for(const k in props){
+    if(k === 'html') el.innerHTML = props[k];
+    else if(k === 'class') el.className = props[k];
+    else el.setAttribute(k, props[k]);
+  }
+  children.forEach(c => el.appendChild(c));
+  return el;
+};
+const now = () => Date.now();
+const fmt = ts => new Date(ts).toLocaleString();
+const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* LocalStorage keys (separate from Dark version) */
+const LS = {
+  VIDEOS: 'oopsfix_b_videos_v1',
+  SCORES: 'oopsfix_b_scores_v1',
+  CHAT: 'oopsfix_b_chat_v1',
+  SESSION: 'oopsfix_b_session_v1',
+  QUESTIONS: 'oopsfix_b_questions_v1',
+  USERS: 'oopsfix_b_users_v1'
+};
+
+/* Default sample data */
+const defaultVideos = [
+  { id:'vid1', title:'Intro to OopsFix', desc:'How to use the platform', srcType:'embed', src:'https://www.youtube.com/embed/dQw4w9WgXcQ', likes:10, shares:2, reposts:0, addedAt: now()-86400000, author:'Team' },
+  { id:'vid2', title:'Success Story: Learner', desc:'From student to entrepreneur', srcType:'embed', src:'https://www.youtube.com/embed/8pDqJVdNa44', likes:18, shares:6, reposts:1, addedAt: now()-172800000, author:'Mentor' }
+];
+const defaultQuestions = [
+  { id:'q1', q:'What does CSS stand for?', choices:['Cascading Style Sheets','Computer Style Syntax','Custom Style System','Creative Style Script'], answer:0 },
+  { id:'q2', q:'Which HTML tag holds the page title?', choices:['<title>','<head>','<meta>','<body>'], answer:0 }
+];
+
+/* App state */
+let state = {
+  user: null,
+  videos: [],
+  questions: [],
+  chat: [],
+  scores: [],
+  users: []
+};
+
+/* Load / Save */
+function loadState(){
+  state.videos = JSON.parse(localStorage.getItem(LS.VIDEOS) || 'null');
+  if(!state.videos){ state.videos = defaultVideos.slice(); localStorage.setItem(LS.VIDEOS, JSON.stringify(state.videos)); }
+  state.questions = JSON.parse(localStorage.getItem(LS.QUESTIONS) || 'null');
+  if(!state.questions){ state.questions = defaultQuestions.slice(); localStorage.setItem(LS.QUESTIONS, JSON.stringify(state.questions)); }
+  state.chat = JSON.parse(localStorage.getItem(LS.CHAT) || '[]');
+  state.scores = JSON.parse(localStorage.getItem(LS.SCORES) || '[]');
+  state.users = JSON.parse(localStorage.getItem(LS.USERS) || 'null');
+  if(!state.users){ state.users = [ { username:'cto', role:'cto', email:'cto@example.com' }, { username:'bob', role:'member', email:'bob@example.com' } ]; localStorage.setItem(LS.USERS, JSON.stringify(state.users)); }
+  state.user = JSON.parse(localStorage.getItem(LS.SESSION) || 'null');
+}
+function saveVideos(){ localStorage.setItem(LS.VIDEOS, JSON.stringify(state.videos)); }
+function saveQuestions(){ localStorage.setItem(LS.QUESTIONS, JSON.stringify(state.questions)); }
+function saveChat(){ localStorage.setItem(LS.CHAT, JSON.stringify(state.chat)); }
+function saveScores(){ localStorage.setItem(LS.SCORES, JSON.stringify(state.scores)); }
+function saveUsers(){ localStorage.setItem(LS.USERS, JSON.stringify(state.users)); }
+function saveSession(){ localStorage.setItem(LS.SESSION, JSON.stringify(state.user)); }
+
+loadState();
+
+/* Auth UI */
+const authRoot = $('authFormRoot');
+const stageLogin = $('stageLogin');
+const appRoot = $('appRoot');
+const fab = $('fabConnect');
+
+function showSignInForm(){
+  authRoot.innerHTML = '';
+  const form = create('div',{});
+  form.appendChild(create('h3',{html:'Sign In'}));
+  form.appendChild(create('label',{html:'Username'}));
+  form.appendChild(create('input',{type:'text', id:'si_user', placeholder:'e.g. bob or CTO'}));
+  form.appendChild(create('label',{html:'Password'}));
+  form.appendChild(create('input',{type:'password', id:'si_pass', placeholder:'Your password'}));
+  form.appendChild(create('div',{style:'margin-top:10px; display:flex; gap:8px;'}, [
+    create('button',{class:'btn primary', id:'si_btn', html:'Sign In'}),
+    create('button',{class:'btn ghost', id:'si_cancel', html:'Cancel'})
+  ]));
+  authRoot.appendChild(form);
+
+  $('si_btn').onclick = () => {
+    const u = $('si_user').value.trim();
+    const p = $('si_pass').value;
+    if(!u || !p){ alert('Provide username and password'); return; }
+    // CTO exact credentials
+    if(u === 'CTO' && p === 'PAUL'){
+      signIn({ username:'CTO', email:'cto@oopsfix.local', role:'cto' });
+      return;
+    }
+    // find member
+    const found = state.users.find(x => x.username.toLowerCase() === u.toLowerCase());
+    if(found){
+      signIn({ username: found.username, email: found.email || '', role: found.role || 'member' });
+      return;
+    }
+    if(confirm('User not found. Create new member account with this username?')){
+      const newUser = { username: u, role:'member', email:'' };
+      state.users.push(newUser);
+      saveUsers();
+      signIn({ username: u, email:'', role:'member' });
+    } else {
+      return;
+    }
+  };
+
+  $('si_cancel').onclick = () => { authRoot.innerHTML = ''; };
+}
+
+function showCreateForm(){
+  authRoot.innerHTML = '';
+  const form = create('div',{});
+  form.appendChild(create('h3',{html:'Create Account'}));
+  form.appendChild(create('label',{html:'Full name'}));
+  form.appendChild(create('input',{type:'text', id:'cu_name', placeholder:'Your name'}));
+  form.appendChild(create('label',{html:'Email'}));
+  form.appendChild(create('input',{type:'email', id:'cu_email', placeholder:'you@example.com'}));
+  form.appendChild(create('label',{html:'Username'}));
+  form.appendChild(create('input',{type:'text', id:'cu_user', placeholder:'username (unique)'}));
+  form.appendChild(create('label',{html:'Password (demo)'}));
+  form.appendChild(create('input',{type:'password', id:'cu_pass', placeholder:'password (not stored)'}));
+  form.appendChild(create('div',{style:'margin-top:10px; display:flex; gap:8px;'}, [
+    create('button',{class:'btn primary', id:'cu_create', html:'Create Account'}),
+    create('button',{class:'btn ghost', id:'cu_cancel', html:'Cancel'})
+  ]));
+  authRoot.appendChild(form);
+
+  $('cu_create').onclick = () => {
+    const name = $('cu_name').value.trim();
+    const email = $('cu_email').value.trim();
+    const username = $('cu_user').value.trim();
+    if(!name || !username){ alert('Name and username required'); return; }
+    if(state.users.find(u => u.username.toLowerCase() === username.toLowerCase())){ alert('Username taken'); return; }
+    const newUser = { username, role:'member', email };
+    state.users.push(newUser);
+    saveUsers();
+    signIn({ username, email, role:'member' });
+  };
+  $('cu_cancel').onclick = () => { authRoot.innerHTML = ''; };
+}
+
+function signIn(userObj){
+  state.user = Object.assign({}, userObj, { loggedAt: now() });
+  saveSession();
+  renderAuthControls();
+  enterApp();
+}
+
+/* Login buttons */
+$('btnSignIn').onclick = showSignInForm;
+$('btnCreate').onclick = showCreateForm;
+$('btnGuest').onclick = () => {
+  const guest = 'Guest-' + Math.random().toString(36).slice(2,8);
+  signIn({ username: guest, email:'', role:'guest' });
+};
+
+/* After login: auth controls */
+function renderAuthControls(){
+  const rc = $('authControls');
+  rc.innerHTML = '';
+  if(state.user){
+    rc.appendChild(create('div',{html:`<div class="who"><strong>${esc(state.user.username)}</strong></div><div class="role">${esc(state.user.role)} · Signed ${fmt(state.user.loggedAt)}</div>`}));
+    rc.appendChild(create('div',{style:'margin-top:8px; display:flex; gap:8px;'}, [
+      create('button',{class:'btn ghost', id:'signOut', html:'Sign Out'})
+    ]));
+    $('signOut').onclick = () => {
+      if(!confirm('Sign out?')) return;
+      state.user = null;
+      localStorage.removeItem(LS.SESSION);
+      appRoot.classList.add('hidden');
+      stageLogin.style.display = 'flex';
+      fab.classList.add('hidden');
+      renderAuthControls();
+    };
+    if(state.user.role === 'cto') $('dashboardNavBtn').classList.remove('hidden'); else $('dashboardNavBtn').classList.add('hidden');
+  } else {
+    rc.appendChild(create('div',{class:'muted-small', html:'Not signed in'}));
+  }
+}
+
+/* Navigation */
+const navBtns = document.querySelectorAll('.nav button');
+navBtns.forEach(b => b.addEventListener('click', () => {
+  navigateTo(b.getAttribute('data-page'));
+}));
+function setActive(page){
+  navBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === page));
+}
+
+/* Pages */
+const contentRoot = $('contentRoot');
+let currentPage = 'home';
+function navigateTo(page){
+  currentPage = page;
+  setActive(page);
+  renderPage();
+}
+function renderPage(){
+  contentRoot.innerHTML = '';
+  const subs = {
+    'home': 'Welcome — your learning hub',
+    'videos': 'Videos — watch, like, share, repost',
+    'quiz': 'Quiz — test your knowledge',
+    'leaderboard': 'Leaderboard — top performers',
+    'chat': 'Community chat — mentor & learn',
+    'profile': 'Profile & recent activity',
+    'dashboard': 'CTO Dashboard — manage content (CTO only)'
+  };
+  $('pageSubtitle').textContent = subs[currentPage] || '';
+  if(currentPage === 'home') renderHome();
+  else if(currentPage === 'videos') renderVideos();
+  else if(currentPage === 'quiz') renderQuiz();
+  else if(currentPage === 'leaderboard') renderLeaderboard();
+  else if(currentPage === 'chat') renderChat();
+  else if(currentPage === 'profile') renderProfile();
+  else if(currentPage === 'dashboard') renderDashboard();
+  else renderHome();
+}
+
+/* Home */
+function renderHome(){
+  const grid = create('div',{class:'grid'});
+  const welcome = create('div',{class:'card'}, [
+    create('h3',{html:'Welcome'}),
+    create('div',{class:'muted', html: state.user ? `Hello ${esc(state.user.username)} · Role: ${esc(state.user.role)}` : 'Please sign in.'}),
+    create('div',{html:`<div style="margin-top:12px;" class="row"><button class="btn primary" id="gotVideos">Go to Videos</button><button class="btn ghost" id="gotChat">Open Chat</button></div>`})
+  ]);
+  grid.appendChild(welcome);
+
+  const stats = create('div',{class:'card'}, [
+    create('h3',{html:'Quick Stats'}),
+    create('div',{html:`<div class="muted-small">Videos: <strong>${state.videos.length}</strong></div><div class="muted-small">Members: <strong>${state.users.length}</strong></div>`}),
+    create('div',{html:`<div style="margin-top:8px;"><button class="pill" id="watchTop">Watch Top</button></div>`})
+  ]);
+  grid.appendChild(stats);
+
+  const recent = create('div',{class:'card'}, [
+    create('h3',{html:'Recent Videos'}),
+    create('div',{id:'recentVideos'})
+  ]);
+  grid.appendChild(recent);
+
+  const lbPreview = create('div',{class:'card'}, [
+    create('h3',{html:'Leaderboard Preview'}),
+    create('div',{id:'lbPreview'})
+  ]);
+  grid.appendChild(lbPreview);
+
+  contentRoot.appendChild(grid);
+
+  $('gotVideos').onclick = () => navigateTo('videos');
+  $('gotChat').onclick = () => navigateTo('chat');
+  $('watchTop').onclick = () => { if(state.videos.length) { navigateTo('videos'); setTimeout(()=> { const el = document.querySelector('.video-item'); if(el) el.scrollIntoView({behavior:'smooth'}); }, 200); } else alert('No videos yet.'); };
+
+  // populate recent and LB preview
+  const rv = $('recentVideos'); rv.innerHTML = '';
+  state.videos.slice().sort((a,b)=>b.addedAt - a.addedAt).slice(0,3).forEach(v => rv.appendChild(create('div',{html:`<strong>${esc(v.title)}</strong><div class="muted-small">by ${esc(v.author || 'Unknown')}</div><div class="muted">${esc(v.desc || '')}</div>`})));
+  const lbp = $('lbPreview'); lbp.innerHTML = '';
+  const top = state.scores.slice().sort((a,b)=>b.score-a.score).slice(0,3);
+  if(top.length === 0) lbp.innerHTML = '<div class="muted">No scores yet.</div>'; else top.forEach((s,i)=> lbp.appendChild(create('div',{class:'score-row', html:`<div>#${i+1} ${esc(s.name)}</div><div>${s.score}</div>`})));
+}
+
+/* Videos */
+function renderVideos(){
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>Videos</h3><div class="muted-small">Watch community videos. Members/CTO can upload or add embed URLs.</div>'}));
+
+  const controls = create('div',{class:'card'});
+  if(state.user && state.user.role !== 'guest'){
+    controls.appendChild(create('div',{html:'<div class="muted-small">Upload local video or paste embed URL</div>'}));
+    controls.appendChild(create('div',{style:'height:8px;'}));
+    controls.appendChild(create('div',{html:'<input type="file" id="file_video" accept="video/*" />'}));
+    controls.appendChild(create('div',{style:'height:8px;'}));
+    controls.appendChild(create('div',{html:'<input type="text" id="url_video" placeholder="Embed URL (https://www.youtube.com/embed/...)"/> <input type="text" id="title_video" placeholder="Title" /> <input type="text" id="author_video" placeholder="Author (your name)" style="width:40%" />'}));
+    controls.appendChild(create('div',{style:'height:8px;'}));
+    controls.appendChild(create('div',{html:'<div style="display:flex; gap:8px;"><button class="btn primary" id="add_local">Add Local</button><button class="btn ghost" id="add_url">Add by URL</button></div>'}));
+  } else {
+    controls.appendChild(create('div',{class:'muted-small', html:'Sign in as Member or CTO to upload videos.'}));
+  }
+  wrap.appendChild(controls);
+
+  const list = create('div',{class:'videos', id:'videosList'});
+  wrap.appendChild(list);
+  contentRoot.appendChild(wrap);
+
+  function refresh(){
+    list.innerHTML = '';
+    state.videos.slice().sort((a,b)=>b.addedAt - a.addedAt).forEach(v => {
+      const vi = create('div',{class:'video-item'});
+      const thumb = create('div',{class:'video-thumb'});
+      if(v.srcType === 'local'){
+        const vid = create('video',{src:v.src, controls:true});
+        thumb.appendChild(vid);
+      } else {
+        const ifr = create('iframe',{src:v.src, frameBorder:0, allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture', allowfullscreen:true});
+        thumb.appendChild(ifr);
+      }
+      vi.appendChild(thumb);
+
+      const info = create('div',{class:'video-info'});
+      info.appendChild(create('div',{html:`<strong>${esc(v.title)}</strong> <span class="muted-small">• ${esc(v.author || 'Anonymous')}</span>`}));
+      info.appendChild(create('div',{class:'muted', html: esc(v.desc || '') }));
+      const actions = create('div',{class:'video-actions'});
+      const like = create('button',{class:'pill', html:`👍 ${v.likes||0}`}); like.onclick = ()=> { v.likes = (v.likes||0)+1; saveVideos(); refresh(); };
+      const share = create('button',{class:'pill', html:`🔗 Share (${v.shares||0})`}); share.onclick = ()=> { v.shares = (v.shares||0)+1; saveVideos(); try{ navigator.clipboard.writeText(location.href + '#video=' + v.id); }catch(e){}; alert('Share link copied (demo)'); refresh(); };
+      const repost = create('button',{class:'pill', html:`🔁 Repost (${v.reposts||0})`}); if(!(state.user && state.user.role !== 'guest')) repost.disabled = true;
+      repost.onclick = ()=> {
+        if(!(state.user && state.user.role !== 'guest')){ alert('Guests cannot repost.'); return; }
+        v.reposts = (v.reposts||0)+1;
+        const copy = Object.assign({}, v, { id:'vid_'+Math.random().toString(36).slice(2,9), addedAt: now(), author: state.user.username });
+        state.videos.push(copy); saveVideos(); refresh();
+      };
+      const del = create('button',{class:'pill', html:'🗑 Delete'});
+      del.onclick = ()=> {
+        if(!(state.user && state.user.role === 'cto')) { alert('Only CTO may delete videos (demo).'); return; }
+        if(!confirm('Delete this video?')) return;
+        state.videos = state.videos.filter(x=>x.id !== v.id); saveVideos(); refresh();
+      };
+      actions.appendChild(like); actions.appendChild(share); actions.appendChild(repost); actions.appendChild(del);
+      info.appendChild(actions);
+      vi.appendChild(info);
+      list.appendChild(vi);
+    });
+  }
+  refresh();
+
+  // handlers
+  if(state.user && state.user.role !== 'guest'){
+    const fileInput = $('file_video');
+    const addLocalBtn = $('add_local');
+    const addUrlBtn = $('add_url');
+    addUrlBtn.onclick = () => {
+      const url = $('url_video').value.trim();
+      const title = $('title_video').value.trim() || 'Untitled';
+      const author = $('author_video').value.trim() || state.user.username;
+      if(!url){ alert('Provide embed URL'); return; }
+      state.videos.push({ id:'vid_'+Math.random().toString(36).slice(2,9), title, desc:'', srcType:'embed', src:url, likes:0, shares:0, reposts:0, addedAt: now(), author });
+      saveVideos(); $('url_video').value=''; $('title_video').value=''; $('author_video').value=''; refresh(); alert('Video added (demo).');
+    };
+    addLocalBtn.onclick = () => {
+      const f = fileInput.files && fileInput.files[0];
+      const title = $('title_video').value.trim() || (f && f.name) || 'Untitled';
+      const author = $('author_video').value.trim() || state.user.username;
+      if(!f){ alert('Choose a local file (demo preview).'); return; }
+      const url = URL.createObjectURL(f);
+      state.videos.push({ id:'vid_'+Math.random().toString(36).slice(2,9), title, desc:f.name, srcType:'local', src:url, likes:0, shares:0, reposts:0, addedAt: now(), author });
+      saveVideos(); fileInput.value=''; $('title_video').value=''; $('author_video').value=''; refresh(); alert('Local video added (preview only).');
+    };
+  }
+}
+
+/* Quiz */
+function renderQuiz(){
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>Quiz</h3><div class="muted-small">Take a knowledge check. CTO can edit questions in Dashboard.</div>'}));
+  const qcard = create('div',{class:'card'});
+  contentRoot.appendChild(wrap);
+  contentRoot.appendChild(qcard);
+
+  const qsData = state.questions.slice();
+  if(qsData.length === 0) qcard.innerHTML = '<div class="muted">No questions available.</div>';
+  else {
+    qcard.innerHTML = '';
+    const form = create('div',{});
+    const answers = Array(qsData.length).fill(null);
+    qsData.forEach((q, idx) => {
+      const item = create('div',{class:'card', style:'margin-bottom:10px;'});
+      item.appendChild(create('div',{html:`<strong>${idx+1}. ${esc(q.q)}</strong>`}));
+      const choices = create('div',{style:'margin-top:8px;'});
+      q.choices.forEach((c,cIdx) => {
+        const btn = create('button',{class:'pill', html:esc(c)});
+        btn.style.display = 'block'; btn.style.marginBottom = '6px';
+        btn.onclick = () => {
+          answers[idx] = cIdx; Array.from(choices.querySelectorAll('button')).forEach(b => b.classList.remove('selected')); btn.classList.add('selected');
+        };
+        choices.appendChild(btn);
+      });
+      item.appendChild(choices);
+      form.appendChild(item);
+    });
+    const submitRow = create('div',{style:'display:flex; gap:8px; margin-top:8px;'}, [
+      create('button',{class:'btn primary', html:'Submit Quiz'}),
+      create('button',{class:'btn ghost', html:'Reset Answers'})
+    ]);
+    form.appendChild(submitRow);
+    qcard.appendChild(form);
+
+    submitRow.children[0].onclick = () => {
+      if(answers.includes(null)){
+        if(!confirm('Some questions are unanswered. Submit anyway?')) return;
+      }
+      let score = 0;
+      for(let i=0;i<qsData.length;i++) if(answers[i] === qsData[i].answer) score++;
+      const pct = Math.round((score/qsData.length)*100);
+      alert(`You scored ${score}/${qsData.length} (${pct}%)`);
+      const name = state.user ? state.user.username : (prompt('Enter name for leaderboard (leave blank to skip):') || null);
+      if(name){ state.scores.push({ name, score, when: now() }); saveScores(); }
+      sessionStorage.setItem('lastQuiz', JSON.stringify({ score, total:qsData.length, pct, timestamp: now() }));
+      renderPage();
+    };
+    submitRow.children[1].onclick = () => { location.reload(); };
+  }
+}
+
+/* Leaderboard */
+function renderLeaderboard(){
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>Leaderboard</h3><div class="muted-small">Top local quiz attempts.</div>'}));
+  const board = create('div',{class:'card'});
+  const list = state.scores.slice().sort((a,b)=>b.score-a.score || b.when - a.when);
+  if(list.length === 0) board.innerHTML = '<div class="muted">No scores yet.</div>'; else list.forEach((r,i)=> board.appendChild(create('div',{class:'score-row', html:`<div>#${i+1} ${esc(r.name)}</div><div>${r.score}</div>`})));
+  wrap.appendChild(board);
+  contentRoot.appendChild(wrap);
+}
+
+/* Chat */
+function renderChat(){
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>Community Chat</h3><div class="muted-small">Members & CTO can post. Guests view only.</div>'}));
+  const chatCard = create('div',{class:'card chat'});
+  const messages = create('div',{class:'messages', id:'messagesArea'});
+  chatCard.appendChild(messages);
+  const inputRow = create('div',{class:'row', style:'margin-top:8px;'}, [
+    create('textarea',{id:'chatText', placeholder:'Write a message...', rows:3}),
+    create('div',{}, [ create('button',{class:'btn primary', id:'sendMsg', html:'Send'}), create('button',{class:'btn ghost', id:'clearChat', html:'Clear Chat'}) ])
+  ]);
+  chatCard.appendChild(inputRow);
+  wrap.appendChild(chatCard);
+  contentRoot.appendChild(wrap);
+
+  function refresh(){
+    messages.innerHTML = '';
+    state.chat.slice().sort((a,b)=>a.at - b.at).forEach(m => messages.appendChild(create('div',{class:'msg', html:`<div class="meta"><strong>${esc(m.user)}</strong> · <span class="muted-small">${fmt(m.at)}</span></div><div>${esc(m.text)}</div>`})));
+    messages.scrollTop = messages.scrollHeight;
+  }
+  refresh();
+
+  $('sendMsg').onclick = () => {
+    if(!(state.user && state.user.role !== 'guest')) { alert('Sign in as Member or CTO to post. Guests can view only.'); return; }
+    const txt = $('chatText').value.trim();
+    if(!txt) return;
+    state.chat.push({ user: state.user.username, text: txt, at: now() });
+    saveChat(); $('chatText').value=''; refresh();
+  };
+  $('clearChat').onclick = () => {
+    if(!(state.user && state.user.role === 'cto')) { alert('Only CTO can clear chat (demo).'); return; }
+    if(!confirm('Clear all chat messages?')) return;
+    state.chat = []; saveChat(); refresh();
+  };
+}
+
+/* Profile */
+function renderProfile(){
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>Profile</h3><div class="muted-small">Session details and last quiz attempt.</div>'}));
+  const card = create('div',{class:'card'});
+  if(state.user){
+    card.appendChild(create('div',{html:`<div><strong>${esc(state.user.username)}</strong></div><div class="muted-small">Role: ${esc(state.user.role)}</div>`}));
+    card.appendChild(create('div',{html:`<div style="margin-top:8px;" class="muted-small">Signed: ${fmt(state.user.loggedAt)}</div>`}));
+    const last = JSON.parse(sessionStorage.getItem('lastQuiz') || 'null');
+    card.appendChild(create('div',{html:`<div style="margin-top:12px;"><strong>Last Quiz:</strong> ${ last ? `${last.score}/${last.total} (${last.pct}%)` : 'No attempts yet' }</div>`}));
+  } else card.appendChild(create('div',{class:'muted', html:'Not signed in.'}));
+  wrap.appendChild(card);
+  contentRoot.appendChild(wrap);
+}
+
+/* CTO Dashboard */
+function renderDashboard(){
+  if(!(state.user && state.user.role === 'cto')) {
+    contentRoot.appendChild(create('div',{class:'card', html:'<h3>CTO Dashboard</h3><div class="muted-small">Restricted: CTO only.</div>'}));
+    return;
+  }
+  const wrap = create('div',{});
+  wrap.appendChild(create('div',{class:'card', html:'<h3>CTO Dashboard</h3><div class="muted-small">Manage videos, questions, and users (local demo).</div>'}));
+
+  // videos
+  const vcard = create('div',{class:'card'});
+  vcard.appendChild(create('h3',{html:'Manage Videos'}));
+  const vlist = create('div',{});  
+  state.videos.forEach(v => {
+    const row = create('div',{class:'row', style:'margin-bottom:8px;'}, [
+      create('div',{style:'flex:1', html:`<strong>${esc(v.title)}</strong> <div class="muted-small">${esc(v.desc||'')}</div>`})
+    ]);
+    const edit = create('button',{class:'btn ghost', html:'Edit'}); edit.onclick = ()=> { const nt = prompt('Edit title', v.title) || v.title; v.title = nt; saveVideos(); renderDashboard(); };
+    const del = create('button',{class:'btn ghost', html:'Delete'}); del.onclick = ()=> { if(!confirm('Delete this video?')) return; state.videos = state.videos.filter(x=>x.id !== v.id); saveVideos(); renderDashboard(); };
+    row.appendChild(edit); row.appendChild(del);
+    vlist.appendChild(row);
+  });
+  vlist.appendChild(create('div',{style:'margin-top:8px;', html:'<input type="text" id="cto_vid_title" placeholder="Title" /> <input type="text" id="cto_vid_src" placeholder="Embed URL" /> <button class="btn primary" id="cto_add_vid">Add Video</button>'}));
+  vcard.appendChild(vlist);
+  wrap.appendChild(vcard);
+
+  // questions
+  const qcard = create('div',{class:'card'});
+  qcard.appendChild(create('h3',{html:'Manage Quiz Questions'}));
+  const qlist = create('div',{});
+  state.questions.forEach(q => {
+    const row = create('div',{class:'row', style:'margin-bottom:8px;'}, [
+      create('div',{style:'flex:1', html:`<strong>${esc(q.q)}</strong><div class="muted-small">Choices: ${q.choices.map(c=>esc(c)).join(' | ')}</div>`})
+    ]);
+    const edit = create('button',{class:'btn ghost', html:'Edit'}); edit.onclick = ()=> { const nq = prompt('Edit question', q.q) || q.q; q.q = nq; saveQuestions(); renderDashboard(); };
+    const del = create('button',{class:'btn ghost', html:'Delete'}); del.onclick = ()=> { if(!confirm('Delete question?')) return; state.questions = state.questions.filter(x=>x.id !== q.id); saveQuestions(); renderDashboard(); };
+    row.appendChild(edit); row.appendChild(del);
+    qlist.appendChild(row);
+  });
+  qlist.appendChild(create('div',{style:'margin-top:8px;', html:'<input type="text" id="cto_q_text" placeholder="Question text" /> <input type="text" id="cto_q_choices" placeholder="Comma-separated choices" /> <input type="number" id="cto_q_answer" placeholder="Correct index (0-based)" style="width:160px" /> <button class="btn primary" id="cto_add_q">Add Question</button>'}));
+  qcard.appendChild(qlist);
+  wrap.appendChild(qcard);
+
+  // users & scores
+  const ucard = create('div',{class:'card'});
+  ucard.appendChild(create('h3',{html:'Users & Leaderboard'}));
+  const ulist = create('div',{html: state.users.map(u=>`<div><strong>${esc(u.username)}</strong> • <span class="muted-small">${esc(u.role)}</span></div>`).join('')});
+  ucard.appendChild(ulist);
+  ucard.appendChild(create('div',{style:'margin-top:8px;', html:`<h4>Top Scores</h4>${ state.scores.slice().sort((a,b)=>b.score-a.score).slice(0,5).map((s,i)=>`<div class="score-row"><div>#${i+1} ${esc(s.name)}</div><div>${s.score}</div></div>`).join('')}`}));
+  wrap.appendChild(ucard);
+
+  contentRoot.appendChild(wrap);
+
+  // CTO handlers
+  $('cto_add_vid').onclick = () => {
+    const title = $('cto_vid_title').value.trim();
+    const src = $('cto_vid_src').value.trim();
+    if(!title || !src){ alert('Provide title and embed URL'); return; }
+    state.videos.push({ id:'vid_'+Math.random().toString(36).slice(2,9), title, desc:'', srcType:'embed', src, likes:0, shares:0, reposts:0, addedAt: now(), author:'CTO' });
+    saveVideos(); renderDashboard(); alert('Video added (demo).');
+  };sss
+  $('cto_add_q').onclick = () => {
+    const txt = $('cto_q_text').value.trim();
+    const choices = $('cto_q_choices').value.trim();
+    const ans = Number($('cto_q_answer').value);
+    if(!txt || !choices || isNaN(ans)){ alert('Provide question, choices, and answer index'); return; }
+    state.questions.push({ id:'q_'+Math.random().toString(36).slice(2,9), q:txt, choices: choices.split(',').map(s=>s.trim()), answer: ans });
+    saveQuestions(); renderDashboard(); alert('Question added (demo).');
+  };
+}
+
+/* Entry / controls */
+function enterApp(){
+  stageLogin.style.display = 'none';
+  appRoot.classList.remove('hidden');
+  fab.classList.remove('hidden');
+  renderAuthControls();
+  if(state.user.role === 'cto') currentPage = 'dashboard'; else currentPage = 'home';
+  setTimeout(()=> renderPage(), 80);
+}
+
+$('startQuizBtn').onclick = () => navigateTo('quiz');
+$('openVideosBtn').onclick = () => navigateTo('videos');
+$('clearStorageBtn').onclick = () => {
+  if(!confirm('Clear local demo data? This resets videos, chat, scores, questions, users.')) return;
+  localStorage.removeItem(LS.VIDEOS); localStorage.removeItem(LS.CHAT); localStorage.removeItem(LS.SCORES); localStorage.removeItem(LS.QUESTIONS); localStorage.removeItem(LS.USERS);
+  loadState(); renderAuthControls(); renderPage(); alert('Local demo data cleared.');
+};
+$('fabConnect').onclick = () => alert('Connect (demo): follow us on socials');
+
+/* Boot */
+if(state.user){
+  renderAuthControls(); enterApp();
+} else {
+  showSignInForm(); renderAuthControls();
+}
+</script>
+</body>
+</html>
